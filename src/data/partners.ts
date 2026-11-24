@@ -42,4 +42,14 @@ export const partners: Partner[] = [
     linkedin: 'https://www.linkedin.com/company/maltem-africa/',
     contact: '',
   },
+  {
+    id: 'mundiapolis',
+    name: 'Université Mundiapolis',
+    role: 'Hôte de la vente',
+    logo: '/img/logo-mundiapolis.png',
+    about: "Université privée de Casablanca, membre de Honoris United Universities. Elle accueille la 6e édition d'Agile en Med, le 12 décembre 2026, et la vente solidaire au profit de Jadara sur son campus.",
+    website: 'https://www.mundiapolis.ma/',
+    linkedin: '',
+    contact: '',
+  },
 ];
