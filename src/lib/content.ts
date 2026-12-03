@@ -41,7 +41,7 @@ async function fromSanity(projectId: string): Promise<Content> {
     lots: (r.lots ?? [])
       .filter((l: Lot) => l.id && l.category && l.artist)
       .map((l: Lot) => ({
-        ...l, rtl: !!l.rtl, tech: l.tech ?? '', price: l.price ?? '',
+        ...l, title: l.title ?? '', rtl: !!l.rtl, tech: l.tech ?? '', price: l.price ?? '',
         image: `${l.image}?w=900&fit=max&auto=format&q=75`,
       })),
   };

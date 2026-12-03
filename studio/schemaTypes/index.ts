@@ -49,7 +49,7 @@ const lot = defineType({
   name: 'lot', title: 'Œuvre', type: 'document',
   fields: [
     defineField({ name: 'lot', title: 'Numéro de lot', type: 'number', validation: (r) => r.required().integer().positive() }),
-    defineField({ name: 'title', title: 'Titre', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'title', title: 'Titre', type: 'string', description: 'Laissez vide pour une œuvre sans titre.' }),
     slug('title'),
     defineField({ name: 'rtl', title: 'Titre en arabe (écriture de droite à gauche)', type: 'boolean', initialValue: false }),
     defineField({ name: 'artist', title: 'Artiste ou donateur', type: 'reference', to: [{ type: 'artist' }], validation: (r) => r.required() }),

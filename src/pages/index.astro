@@ -11,6 +11,8 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=10, s-maxage=15');
 const origin = (process.env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? '';
 const artistName = (id: string) => artists.find((a) => a.id === id)?.name ?? '';
+// Œuvre sans titre : le titre reste vide, les libellés d'accessibilité retombent sur le numéro de lot.
+const label = (l: { title: string; lot: number }) => l.title || `Lot ${l.lot}`;
 const cats = categories.map((c) => ({ ...c, count: lots.filter((l) => l.category === c.id).length })).filter((c) => c.count);
 const activeArtists = artists.map((a) => ({ ...a, count: lots.filter((l) => l.artist === a.id).length })).filter((a) => a.count);
 
@@ -72,7 +74,7 @@ const clientData = { eventDate: s.eventDate, dateLabel: s.dateLabel, siteUrl: or
   <img class="hero-photo" src={s.heroImage} alt="" fetchpriority="high" />
   <div class="fan">
     {fan.map((l, i) => (
-      <button data-open={l.id} style={`--rot:${ROT[i]}deg;--y:${Y[i]}px;--i:${i}`} aria-label={`Voir la fiche : ${l.title}`}><img src={l.image} alt="" loading="eager" /></button>
+      <button data-open={l.id} style={`--rot:${ROT[i]}deg;--y:${Y[i]}px;--i:${i}`} aria-label={`Voir la fiche : ${label(l)}`}><img src={l.image} alt="" loading="eager" /></button>
     ))}
   </div>
   {heroLot && <button class="credit" data-open={heroLot.id}>Photo : {artistName(heroLot.artist)} · Lot {heroLot.lot}</button>}
@@ -96,12 +98,12 @@ const clientData = { eventDate: s.eventDate, dateLabel: s.dateLabel, siteUrl: or
     <div class="grid" id="grid">
       {lots.map((l) => (
         <article class="card" data-id={l.id} data-cat={l.category} data-artist={l.artist}>
-          <button class="media" data-open={l.id} aria-label={`Voir la fiche : ${l.title}, ${artistName(l.artist)}`}><img src={l.image} alt="" loading="lazy" /></button>
+          <button class="media" data-open={l.id} aria-label={`Voir la fiche : ${label(l)}, ${artistName(l.artist)}`}><img src={l.image} alt="" loading="lazy" /></button>
           <span class="lotno">Lot {l.lot}</span>
-          <button class="like" data-like={l.id} data-title={l.title} aria-pressed="false" aria-label={`Ajouter à mes coups de cœur : ${l.title}`}><Fragment set:html={HEART} /><span>Coup de cœur</span></button>
+          <button class="like" data-like={l.id} data-title={label(l)} aria-pressed="false" aria-label={`Ajouter à mes coups de cœur : ${label(l)}`}><Fragment set:html={HEART} /><span>Coup de cœur</span></button>
           <div class="meta">
             <div class="by">{artistName(l.artist)}</div>
-            <h3 dir={l.rtl ? 'rtl' : undefined} lang={l.rtl ? 'ar' : undefined}>{l.title}</h3>
+            {l.title && <h3 dir={l.rtl ? 'rtl' : undefined} lang={l.rtl ? 'ar' : undefined}>{l.title}</h3>}
             <div class="tech">{l.tech}</div>
             <div class="foot">
               {l.price ? <span class="price">{l.price}</span> : <span class="cat">{catLabel(l.category)}</span>}
@@ -160,7 +162,7 @@ const clientData = { eventDate: s.eventDate, dateLabel: s.dateLabel, siteUrl: or
   <div class="scrim" id="welcomeScrim" aria-hidden="true">
     <div class="modal wide welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
       <button class="x" data-close aria-label="Fermer"><Fragment set:html={X} /></button>
-      <div class="pic"><img src={popinLot.image} alt={`${popinLot.title}, ${artistName(popinLot.artist)}`} loading="lazy" /></div>
+      <div class="pic"><img src={popinLot.image} alt={`${label(popinLot)}, ${artistName(popinLot.artist)}`} loading="lazy" /></div>
       <div class="welcome-body">
         <div class="welcome-tags"><span class="tag">{s.dateLabel}</span></div>
         <div class="cdown" data-countdown role="img" aria-label="Compte à rebours avant la vente">

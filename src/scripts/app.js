@@ -24,6 +24,7 @@ let filter = { cat: 'all', fav: false, artist: null };
 let pendingLot = null, openLotId = null, lastFocus = null;
 
 const artistName = (l) => (ARTISTS.get(l.artist) || {}).name || '';
+const label = (l) => l.title || 'Lot ' + l.lot;
 
 /* ---------- Envoi au serveur ---------- */
 async function send(action, lotId, who) {
@@ -69,7 +70,7 @@ function syncLikes() {
   if (count.textContent !== String(liked.size)) { count.textContent = liked.size; count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump'); }
   const items = [...liked].map((id) => LOTS.get(id));
   $('#selList').innerHTML = items.length
-    ? items.map((l) => '<li><img src="' + esc(l.image) + '" alt=""><div><b>' + esc(l.title) + '</b>Lot ' + l.lot + ' · ' + esc(artistName(l)) + '</div><button data-like="' + esc(l.id) + '" aria-label="Retirer ' + esc(l.title) + ' de ma sélection">' + X + '</button></li>').join('')
+    ? items.map((l) => '<li><img src="' + esc(l.image) + '" alt=""><div>' + (l.title ? '<b>' + esc(l.title) + '</b>' : '') + 'Lot ' + l.lot + ' · ' + esc(artistName(l)) + '</div><button data-like="' + esc(l.id) + '" aria-label="Retirer ' + esc(label(l)) + ' de ma sélection">' + X + '</button></li>').join('')
     : '<li style="border:0;color:var(--muted)">Votre sélection est vide. Touchez le cœur d\'une œuvre pour la retrouver ici.</li>';
   $('#selFoot').textContent = contact && items.length ? "Nous vous écrirons à " + contact.email + " avant l'ouverture de la vente." : '';
   $('#selShare').hidden = !items.length;
@@ -86,7 +87,7 @@ function syncLikes() {
 /* ---------- Partage et export de la sélection ---------- */
 function selectionText(items) {
   return ['Ma sélection · Vente solidaire Jadara · Agile en Med 2026', data.dateLabel || '', '']
-    .concat(items.map((l) => '• Lot ' + l.lot + ' · ' + l.title + ' — ' + artistName(l)))
+    .concat(items.map((l) => '• Lot ' + l.lot + ' · ' + (l.title ? l.title + ' — ' : '') + artistName(l)))
     .concat(['', 'Voir les œuvres : ' + data.siteUrl]).join('\n');
 }
 function selectionItems() { return [...liked].map((id) => LOTS.get(id)); }
@@ -158,7 +159,7 @@ function closeScrims() {
 }
 function openLead() {
   const l = LOTS.get(pendingLot);
-  $('#chosen').innerHTML = '<img src="' + esc(l.image) + '" alt=""><div><b style="font-weight:500">' + esc(l.title) + '</b><br>Lot ' + l.lot + ' · ' + esc(artistName(l)) + '</div>';
+  $('#chosen').innerHTML = '<img src="' + esc(l.image) + '" alt=""><div>' + (l.title ? '<b style="font-weight:500">' + esc(l.title) + '</b><br>' : '') + 'Lot ' + l.lot + ' · ' + esc(artistName(l)) + '</div>';
   $('#formView').hidden = false; $('#okView').hidden = true; $('#formErr').hidden = true;
   openScrim($('#leadScrim'), $('#prenom'));
 }
@@ -168,10 +169,10 @@ function renderLotModal() {
   const n = data.lots.filter((x) => x.artist === l.artist).length;
   const hadFocus = $('#lotModal').contains(document.activeElement);
   $('#lotModal').innerHTML = '<button class="x" data-close aria-label="Fermer">' + X + '</button>' +
-    '<div class="pic"><img src="' + esc(l.image) + '" alt="' + esc(l.title + ', ' + (a.name || '')) + '"></div>' +
+    '<div class="pic"><img src="' + esc(l.image) + '" alt="' + esc(label(l) + ', ' + (a.name || '')) + '"></div>' +
     '<div><div style="color:var(--muted);font-size:15px">Lot ' + l.lot + ' · ' + esc(CATS.get(l.category) || '') + '</div>' +
-    '<h2 id="lotTitle"' + (l.rtl ? ' dir="rtl" lang="ar"' : '') + ' style="margin-top:6px">' + esc(l.title) + '</h2>' +
-    '<p style="font-size:19px;font-weight:500">' + esc(a.name) + (a.role ? ' <span style="color:var(--muted);font-weight:400">· ' + esc(a.role) + '</span>' : '') + '</p>' +
+    (l.title ? '<h2 id="lotTitle"' + (l.rtl ? ' dir="rtl" lang="ar"' : '') + ' style="margin-top:6px">' + esc(l.title) + '</h2>' : '') +
+    '<p' + (l.title ? '' : ' id="lotTitle"') + ' style="font-size:19px;font-weight:500' + (l.title ? '' : ';margin-top:6px') + '">' + esc(a.name) + (a.role ? ' <span style="color:var(--muted);font-weight:400">· ' + esc(a.role) + '</span>' : '') + '</p>' +
     '<p class="sub" style="margin-top:6px">' + esc(l.tech) + (l.price ? '<br>' + esc(l.price) : '') + '</p>' +
     (a.bio ? '<div class="artist-box"><div class="eyebrow" style="margin-bottom:8px">À propos de l\'artiste</div><p>' + esc(a.bio) + '</p>' +
       '</div>' : '') +
