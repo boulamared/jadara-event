@@ -253,9 +253,14 @@ footer{padding:48px 0 140px;color:var(--muted);font-size:15px;text-align:center}
 }
 @media (max-width:480px){
   .fan button:nth-child(n+4){display:none}
-  .brand img{height:calc(var(--h)*.6)}
-  .brand{padding:6px 14px}
-  header.top .pill{padding:0 14px}
+  /* Mobile : bandeau de logos sur toute la largeur, répartis régulièrement, bouton don dessous. */
+  header.top{padding:14px 0}
+  header.top .wrap{flex-wrap:wrap;justify-content:center;gap:10px}
+  .brand{width:100%;justify-content:space-between;gap:6px;padding:10px 18px}
+  .brand button{padding:2px 0;flex:0 1 auto;min-width:0}
+  .brand img{height:calc(var(--h)*.72);max-width:100%}
+  .hero{padding-top:164px}
+  header.top .pill{padding:0 18px}
   .wrap{padding:0 16px}
   .grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .card{padding:6px;border-radius:18px}.card .media{border-radius:13px}
